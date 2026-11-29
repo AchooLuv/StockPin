@@ -1,4 +1,4 @@
-﻿<h1 align="center">StockPin</h1>
+<h1 align="center">StockPin</h1>
 
 <p align="center"><strong>A股 / 港股 / 美股 / 期货 / 场内基金，一屏盯盘。</strong></p>
 
@@ -21,11 +21,13 @@
 
 <p align="center"><img src="docs/horizontal.png?v=1.15.4e" alt="横向模式" width="100%"></p>
 
-### 设置与主题
+### 设置
 
-| 设置 | 主题 |
-| --- | --- |
-| ![设置](docs/settings.png?v=1.15.4) | ![主题](docs/appearance.png?v=1.15.4) |
+<p align="center"><img src="docs/settings.png?v=1.15.4f" alt="设置" width="100%"></p>
+
+### 主题
+
+<p align="center"><img src="docs/themes.png?v=1.15.4f" alt="主题" width="100%"></p>
 
 ## 下载
 
