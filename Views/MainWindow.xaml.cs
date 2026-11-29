@@ -251,7 +251,6 @@ public partial class MainWindow : Window
             if (info != null)
             {
                 _config.UpdateLatestTag = info.Tag;
-                _config.UpdateReleaseUrl = info.ReleaseUrl;
                 _config.UpdateFullUrl = info.Full?.Url ?? "";
                 _config.UpdateFullDigest = info.Full?.Digest ?? "";
                 _config.UpdateLiteUrl = info.Lite?.Url ?? "";
@@ -283,13 +282,13 @@ public partial class MainWindow : Window
         if (!Version.TryParse(_config.UpdateLatestTag.TrimStart('v', 'V'), out var version)) return;
 
         var full = _config.UpdateFullUrl.Length > 0
-            ? new UpdateAsset("StockPin.exe", 0, _config.UpdateFullUrl, _config.UpdateFullDigest)
+            ? new UpdateAsset(0, _config.UpdateFullUrl, _config.UpdateFullDigest)
             : null;
         var lite = _config.UpdateLiteUrl.Length > 0
-            ? new UpdateAsset("StockPin-lite.exe", 0, _config.UpdateLiteUrl, _config.UpdateLiteDigest)
+            ? new UpdateAsset(0, _config.UpdateLiteUrl, _config.UpdateLiteDigest)
             : null;
 
-        ApplyUpdate(new UpdateInfo(version, _config.UpdateLatestTag, _config.UpdateReleaseUrl, full, lite));
+        ApplyUpdate(new UpdateInfo(version, _config.UpdateLatestTag, full, lite));
     }
 
     private void ApplyUpdate(UpdateInfo? info)

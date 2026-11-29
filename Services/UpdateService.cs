@@ -3,12 +3,11 @@ namespace StockPin.Services;
 using System.Reflection;
 using System.Text.Json;
 
-public sealed record UpdateAsset(string Name, long Size, string Url, string? Digest);
+public sealed record UpdateAsset(long Size, string Url, string? Digest);
 
 public sealed record UpdateInfo(
     Version Version,
     string Tag,
-    string ReleaseUrl,
     UpdateAsset? Full,
     UpdateAsset? Lite);
 
@@ -39,7 +38,6 @@ public static class UpdateService
             var root = doc.RootElement;
 
             var tag = Str(root, "tag_name").Trim();
-            var releaseUrl = Str(root, "html_url");
             if (tag.Length == 0 || !Version.TryParse(tag.TrimStart('v', 'V'), out var version)) return null;
 
             UpdateAsset? full = null, lite = null;
@@ -52,7 +50,6 @@ public static class UpdateService
                     if (name.Length == 0 || url.Length == 0) continue;
 
                     var asset = new UpdateAsset(
-                        name,
                         item.TryGetProperty("size", out var size) && size.TryGetInt64(out var bytes) ? bytes : 0,
                         url,
                         Str(item, "digest"));
@@ -62,7 +59,7 @@ public static class UpdateService
                 }
             }
 
-            return new UpdateInfo(version, tag, releaseUrl, full, lite);
+            return new UpdateInfo(version, tag, full, lite);
         }
         catch (OperationCanceledException)
         {

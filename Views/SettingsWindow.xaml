@@ -312,6 +312,7 @@
                                              FontSize="12" Padding="8,0" VerticalContentAlignment="Center"
                                              Margin="6,0" MaxLength="9" TextAlignment="Right"
                                              IsEnabled="{Binding CanHold}"
+                                             Visibility="{Binding CanHold, Converter={StaticResource BoolToVis}}"
                                              Text="{Binding QtyText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              ToolTip="持有数量，留空表示不持仓" />
 
@@ -319,8 +320,28 @@
                                              FontSize="12" Padding="8,0" VerticalContentAlignment="Center"
                                              Margin="6,0" MaxLength="12" TextAlignment="Right"
                                              IsEnabled="{Binding CanHold}"
+                                             Visibility="{Binding CanHold, Converter={StaticResource BoolToVis}}"
                                              Text="{Binding CostText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              ToolTip="成本价（该股票所在市场的原币价格）" />
+
+                                    <Border Grid.Column="3" Grid.ColumnSpan="2" Height="26" Margin="6,0"
+                                            CornerRadius="7" Background="{DynamicResource ChipBg}"
+                                            VerticalAlignment="Center"
+                                            ToolTip="只展示行情，不参与模拟持仓">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding CanHold}" Value="False">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="仅行情 · 不参与持仓" FontSize="10.5"
+                                                   Foreground="{DynamicResource TextMuted}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
 
                                     <Button Grid.Column="5" Style="{StaticResource IconButton}" Width="26" Height="26"
                                             Click="Remove_Click" Tag="{Binding}" ToolTip="移除">
@@ -464,7 +485,7 @@
                                          Tag="60" Checked="Interval_Checked" Margin="6,0,0,0" />
                         </StackPanel>
                         <TextBlock Style="{StaticResource Hint}"
-                                   Text="建议 3 秒；1 秒最灵敏但请求更频繁。只刷新正在交易的市场，收盘后不再请求，开盘前 30 分钟自动恢复；请求失败会自动退避，不会一直高频重试。" />
+                                   Text="建议 3 秒；1 秒最灵敏但请求更频繁。只刷新正在交易的市场，收盘后不再请求，开盘前 30 分钟自动恢复。" />
 
                         <TextBlock Style="{StaticResource SectionTitle}" Text="面板" />
                         <CheckBox Style="{StaticResource SwitchCheck}" Content="固定面板位置"
@@ -487,7 +508,7 @@
                                    Foreground="{DynamicResource TextMuted}" Margin="0,4,0,0"
                                    Visibility="Collapsed" />
                         <TextBlock Style="{StaticResource Hint}"
-                                   Text="行情来自腾讯公开接口（美股盘前用新浪），汇率来自新浪财经，搜索来自东方财富；均免费、无需密钥，数据可能延迟，仅供参考。" />
+                                   Text="行情来自腾讯公开接口，汇率来自新浪财经，搜索来自东方财富；均免费、无需密钥，数据可能延迟，仅供参考。" />
                         <Button Content="GitHub 项目主页" Style="{StaticResource GhostButton}" Height="30"
                                 HorizontalAlignment="Left" Margin="0,12,0,10" Click="GitHub_Click" />
                     </StackPanel>
