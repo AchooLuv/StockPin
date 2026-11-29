@@ -58,6 +58,8 @@ public partial class App : Application
                         Config.Stocks[5], Config.Stocks[6]
                     };
             }
+            if (e.Args.Contains("--solid", StringComparer.OrdinalIgnoreCase))
+                Config.Backdrop = 100;
         }
         else
         {

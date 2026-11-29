@@ -13,13 +13,21 @@
 
 ## 界面
 
-### 纵向小窗
-
-<p align="center"><img src="docs/panel.png?v=1.15.4e" alt="纵向小窗" width="330"></p>
-
 ### 横向模式
 
-<p align="center"><img src="docs/horizontal.png?v=1.15.4e" alt="横向模式" width="100%"></p>
+**深海**
+
+<p align="center"><img src="docs/horizontal-deepsea.png?v=1.15.4g" alt="横向模式 深海" width="100%"></p>
+
+**暮紫**
+
+<p align="center"><img src="docs/horizontal-muyu.png?v=1.15.4g" alt="横向模式 暮紫" width="100%"></p>
+
+### 纵向小窗
+
+| 深海 | 暮紫 |
+| --- | --- |
+| <img src="docs/panel-deepsea.png?v=1.15.4g" alt="纵向小窗 深海" width="330"> | <img src="docs/panel-muyu.png?v=1.15.4g" alt="纵向小窗 暮紫" width="330"> |
 
 ## 下载
 
