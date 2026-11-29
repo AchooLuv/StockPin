@@ -299,30 +299,21 @@ public partial class MainWindow : Window
             && ((info.Full?.Url.Length ?? 0) > 0 || (info.Lite?.Url.Length ?? 0) > 0);
 
         _update = newer ? info : null;
-        UpdateButton.Visibility = newer ? Visibility.Visible : Visibility.Collapsed;
-        HUpdateButton.Visibility = newer ? Visibility.Visible : Visibility.Collapsed;
-
-        if (newer)
-        {
-            SetUpdateText("新版本");
-            string tip = $"发现新版本 {info!.Tag}，点击下载更新";
-            UpdateButton.ToolTip = tip;
-            HUpdateButton.ToolTip = tip;
-        }
-
-        HorizontalButtons.BeginAnimation(WidthProperty, null);
-        HorizontalButtons.Width = _chromeVisible ? (newer ? 188 : 138) : 0;
-
-        if (newer) ShowChrome(true);
+        _updateStatus = "";
+        UpdateStateChanged?.Invoke();
     }
 
-    private void SetUpdateText(string text)
-    {
-        UpdateText.Text = text;
-        HUpdateText.Text = text;
-    }
+    public event Action? UpdateStateChanged;
 
-    private async void Update_Click(object sender, RoutedEventArgs e)
+    public bool HasUpdate => _update != null;
+
+    public string PendingUpdateTag => _update?.Tag ?? "";
+
+    public string UpdateStatusText => _updateStatus;
+
+    private string _updateStatus = "";
+
+    public async Task StartUpdateAsync()
     {
         if (_update == null || _updating) return;
 
@@ -364,8 +355,8 @@ public partial class MainWindow : Window
             Directory.CreateDirectory(dir);
             var temp = Path.Combine(dir, $"StockPin-update-{info.Version}.exe");
 
-            SetUpdateText("更新 0%");
-            ShowChrome(true);
+            _updateStatus = "正在下载 0%";
+            UpdateStateChanged?.Invoke();
 
             using (var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) })
             {
@@ -391,7 +382,8 @@ public partial class MainWindow : Window
                             if (pct != lastPct)
                             {
                                 lastPct = pct;
-                                SetUpdateText($"更新 {pct}%");
+                                _updateStatus = $"正在下载 {pct}%";
+                                UpdateStateChanged?.Invoke();
                             }
                         }
                     }
@@ -453,7 +445,8 @@ public partial class MainWindow : Window
         {
             MessageBox.Show("更新失败：" + ex.Message, "StockPin 更新",
                 MessageBoxButton.OK, MessageBoxImage.Error);
-            SetUpdateText("新版本");
+            _updateStatus = "";
+            UpdateStateChanged?.Invoke();
             _updating = false;
         }
     }
@@ -492,14 +485,13 @@ public partial class MainWindow : Window
 
         var duration = TimeSpan.FromMilliseconds(animate ? 180 : 0);
         var ease = new QuadraticEase { EasingMode = EasingMode.EaseOut };
-        double buttons = _update != null ? 188 : 138;
 
         Header.BeginAnimation(HeightProperty,
             new DoubleAnimation(show ? 34 : 0, duration) { EasingFunction = ease });
         Header.BeginAnimation(OpacityProperty,
             new DoubleAnimation(show ? 1 : 0, duration) { EasingFunction = ease });
         HorizontalButtons.BeginAnimation(WidthProperty,
-            new DoubleAnimation(show ? buttons : 0, duration) { EasingFunction = ease });
+            new DoubleAnimation(show ? 138 : 0, duration) { EasingFunction = ease });
         HorizontalButtons.BeginAnimation(OpacityProperty,
             new DoubleAnimation(show ? 1 : 0, duration) { EasingFunction = ease });
     }

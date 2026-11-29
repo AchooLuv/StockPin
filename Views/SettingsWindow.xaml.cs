@@ -6,6 +6,7 @@ public partial class SettingsWindow : Window
 {
     private readonly SettingsViewModel _vm;
     private readonly AppConfig _config;
+    private readonly MainWindow? _panel;
     private StockEntry? _dragEntry;
     private Point _dragStart;
     private bool _dragArmed;
@@ -24,6 +25,13 @@ public partial class SettingsWindow : Window
             ResultPanel.Visibility = _vm.Results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         DataContext = _vm;
+
+        _panel = App.Current.Panel;
+        if (_panel != null)
+        {
+            _panel.UpdateStateChanged += OnUpdateState;
+            OnUpdateState();
+        }
 
         Loaded += OnLoaded;
         Closed += OnClosed;
@@ -65,9 +73,26 @@ public partial class SettingsWindow : Window
 
     private void OnClosed(object? sender, EventArgs e)
     {
+        if (_panel != null) _panel.UpdateStateChanged -= OnUpdateState;
         EndDrag(false);
         _searchCts?.Cancel();
         App.Current.SaveSettingsPosition(Left, Top);
+    }
+
+    private void OnUpdateState()
+    {
+        if (_panel == null) return;
+
+        _vm.SetUpdateText(_panel.HasUpdate ? $"新版本 {_panel.PendingUpdateTag}" : "");
+        string status = _panel.UpdateStatusText;
+        UpdateStatus.Text = status;
+        UpdateStatus.Visibility = string.IsNullOrEmpty(status) ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private async void Update_Click(object sender, RoutedEventArgs e)
+    {
+        if (_panel == null) return;
+        await _panel.StartUpdateAsync();
     }
 
     private void ClampToScreen()

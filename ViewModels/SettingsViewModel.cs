@@ -118,6 +118,20 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    private string _updateText = "";
+
+    public string UpdateText => _updateText;
+
+    public bool HasUpdate => _updateText.Length > 0;
+
+    public void SetUpdateText(string text)
+    {
+        if (_updateText == text) return;
+        _updateText = text;
+        OnPropertyChanged(nameof(UpdateText));
+        OnPropertyChanged(nameof(HasUpdate));
+    }
+
     /// <summary>Re-reads the config so changes made on the panel (e.g. the pin) show up here too.</summary>
     public void RefreshFromConfig()
     {
