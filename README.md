@@ -11,7 +11,21 @@
   <a href="https://github.com/AchooLuv/StockPin/releases/latest"><img src="https://img.shields.io/github/v/release/AchooLuv/StockPin?style=flat-square" alt="Release"></a>
 </p>
 
-<p align="center"><img src="docs/hero.png?v=1.15.4" alt="StockPin"></p>
+## 界面
+
+### 纵向小窗
+
+<p align="center"><img src="docs/panel.png?v=1.15.4" alt="纵向小窗" width="330"></p>
+
+### 横向模式
+
+<p align="center"><img src="docs/horizontal.png?v=1.15.4" alt="横向模式" width="100%"></p>
+
+### 设置与主题
+
+| 设置 | 主题 |
+| --- | --- |
+| ![设置](docs/settings.png?v=1.15.4) | ![主题](docs/appearance.png?v=1.15.4) |
 
 ## 下载
 
@@ -61,22 +75,6 @@
 2. 顶部图标：固定 / 刷新 / 添加 / 设置 / 横向切换 / 隐藏；右键面板还有菜单。
 3. **设置 → 自选股票**：输入代码、名称、基金代码或「期货」添加；A / 港 / 美 填好数量、成本价后计入持仓。
 4. 点 **⇄** 切换横向小窗，横向条末尾 **⇅** 切回；点 **×** 收进托盘。
-
-## 界面
-
-### 纵向小窗
-
-<p align="center"><img src="docs/panel.png?v=1.15.4" alt="纵向小窗" width="330"></p>
-
-### 横向模式
-
-<p align="center"><img src="docs/horizontal.png?v=1.15.4" alt="横向模式" width="100%"></p>
-
-### 设置与主题
-
-| 设置 | 主题 |
-| --- | --- |
-| ![设置](docs/settings.png?v=1.15.4) | ![主题](docs/appearance.png?v=1.15.4) |
 
 ## 数据来源
 
