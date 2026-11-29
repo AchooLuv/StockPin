@@ -21,14 +21,6 @@
 
 <p align="center"><img src="docs/horizontal.png?v=1.15.4e" alt="横向模式" width="100%"></p>
 
-### 设置
-
-<p align="center"><img src="docs/settings.png?v=1.15.4f" alt="设置" width="100%"></p>
-
-### 主题
-
-<p align="center"><img src="docs/themes.png?v=1.15.4f" alt="主题" width="100%"></p>
-
 ## 下载
 
 到 [Releases](https://github.com/AchooLuv/StockPin/releases/latest) 下载：
