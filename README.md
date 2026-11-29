@@ -1,15 +1,17 @@
-# StockPin
+<h1 align="center">StockPin</h1>
 
-**A股 / 港股 / 美股 / 期货 / 场内基金，一屏盯盘。**
+<p align="center"><strong>A股 / 港股 / 美股 / 期货 / 场内基金，一屏盯盘。</strong></p>
 
-轻量、半透明、始终置顶的 Windows 桌面行情小工具。
+<p align="center">轻量、半透明、始终置顶的 Windows 桌面行情小工具。</p>
 
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-5b6ea8?style=flat-square)](https://github.com/AchooLuv/StockPin/releases/latest)
-[![.NET](https://img.shields.io/badge/.NET-8.0-5b6ea8?style=flat-square)](https://dotnet.microsoft.com/)
-[![License](https://img.shields.io/badge/license-MIT-5b6ea8?style=flat-square)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/AchooLuv/StockPin?style=flat-square)](https://github.com/AchooLuv/StockPin/releases/latest)
+<p align="center">
+  <a href="https://github.com/AchooLuv/StockPin/releases/latest"><img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-5b6ea8?style=flat-square" alt="Platform"></a>
+  <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-8.0-5b6ea8?style=flat-square" alt=".NET"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5b6ea8?style=flat-square" alt="License"></a>
+  <a href="https://github.com/AchooLuv/StockPin/releases/latest"><img src="https://img.shields.io/github/v/release/AchooLuv/StockPin?style=flat-square" alt="Release"></a>
+</p>
 
-![StockPin](docs/hero.png?v=1.15.4)
+<p align="center"><img src="docs/hero.png?v=1.15.4" alt="StockPin"></p>
 
 ## 下载
 
@@ -61,6 +63,16 @@
 4. 点 **⇄** 切换横向小窗，横向条末尾 **⇅** 切回；点 **×** 收进托盘。
 
 ## 界面
+
+### 纵向小窗
+
+<p align="center"><img src="docs/panel.png?v=1.15.4" alt="纵向小窗" width="330"></p>
+
+### 横向模式
+
+<p align="center"><img src="docs/horizontal.png?v=1.15.4" alt="横向模式" width="100%"></p>
+
+### 设置与主题
 
 | 设置 | 主题 |
 | --- | --- |

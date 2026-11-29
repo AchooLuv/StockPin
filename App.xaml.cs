@@ -47,6 +47,17 @@ public partial class App : Application
         {
             PersistEnabled = false;
             Config = BuildDemoConfig(themeArg ?? 1);
+            if (e.Args.Contains("--horizontal", StringComparer.OrdinalIgnoreCase))
+            {
+                Config.Horizontal = true;
+                // Short demo strip so the README screenshot stays readable.
+                if (Config.Stocks.Count >= 7)
+                    Config.Stocks = new List<StockConfig>
+                    {
+                        Config.Stocks[0], Config.Stocks[1], Config.Stocks[3],
+                        Config.Stocks[5], Config.Stocks[6]
+                    };
+            }
         }
         else
         {
