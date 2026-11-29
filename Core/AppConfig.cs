@@ -78,6 +78,15 @@ public sealed class AppConfig
 
     /// <summary>One-row horizontal strip instead of the vertical card. Default: vertical.</summary>
     public bool Horizontal { get; set; }
+
+    /// <summary>Last time the GitHub release feed was checked (at most once per 24h).</summary>
+    public DateTimeOffset? UpdateCheckedAt { get; set; }
+    public string UpdateLatestTag { get; set; } = "";
+    public string UpdateReleaseUrl { get; set; } = "";
+    public string UpdateFullUrl { get; set; } = "";
+    public string UpdateFullDigest { get; set; } = "";
+    public string UpdateLiteUrl { get; set; } = "";
+    public string UpdateLiteDigest { get; set; } = "";
     public double? Left { get; set; }
     public double? Top { get; set; }
     public double? SettingsLeft { get; set; }

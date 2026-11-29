@@ -1,5 +1,6 @@
 namespace StockPin.Views;
 
+using System.Security.Cryptography;
 using System.Windows.Interop;
 using System.Windows.Media.Animation;
 
@@ -15,6 +16,10 @@ public partial class MainWindow : Window
     private bool _chromeVisible = true;
     private double? _verticalLeft;
     private double? _verticalTop;
+    private UpdateInfo? _update;
+    private bool _updateChecking;
+    private bool _updating;
+    private DispatcherTimer? _updateTimer;
 
     private int _backdropTheme = -1;
     private LinearGradientBrush? _plate;
@@ -73,6 +78,11 @@ public partial class MainWindow : Window
 
         RefreshLockState();
         RefreshBackdrop();
+
+        _ = CheckForUpdatesAsync();
+        _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromHours(24) };
+        _updateTimer.Tick += async (_, _) => await CheckForUpdatesAsync(force: true);
+        _updateTimer.Start();
     }
 
     /// <summary>
@@ -218,6 +228,236 @@ public partial class MainWindow : Window
         Host.ApplySettings();
     }
 
+    // ------------------------------------------------------------------ updates
+
+    private async Task CheckForUpdatesAsync(bool force = false)
+    {
+        if (!Host.PersistEnabled) return;
+        if (_updateChecking) return;
+
+        var now = DateTimeOffset.Now;
+        if (!force && _config.UpdateCheckedAt is DateTimeOffset last && now - last < TimeSpan.FromHours(24))
+        {
+            if (_config.UpdateLatestTag.Length > 0) ApplyCachedUpdate();
+            return;
+        }
+
+        _updateChecking = true;
+        try
+        {
+            var info = await UpdateService.CheckAsync(CancellationToken.None);
+            _config.UpdateCheckedAt = now;
+
+            if (info != null)
+            {
+                _config.UpdateLatestTag = info.Tag;
+                _config.UpdateReleaseUrl = info.ReleaseUrl;
+                _config.UpdateFullUrl = info.Full?.Url ?? "";
+                _config.UpdateFullDigest = info.Full?.Digest ?? "";
+                _config.UpdateLiteUrl = info.Lite?.Url ?? "";
+                _config.UpdateLiteDigest = info.Lite?.Digest ?? "";
+                ConfigService.ScheduleSave(_config);
+                ApplyUpdate(info);
+            }
+            else
+            {
+                ConfigService.ScheduleSave(_config);
+                if (_config.UpdateLatestTag.Length > 0) ApplyCachedUpdate();
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("update check failed: " + ex.Message);
+            _config.UpdateCheckedAt = now;
+            ConfigService.ScheduleSave(_config);
+            if (_config.UpdateLatestTag.Length > 0) ApplyCachedUpdate();
+        }
+        finally
+        {
+            _updateChecking = false;
+        }
+    }
+
+    private void ApplyCachedUpdate()
+    {
+        if (!Version.TryParse(_config.UpdateLatestTag.TrimStart('v', 'V'), out var version)) return;
+
+        var full = _config.UpdateFullUrl.Length > 0
+            ? new UpdateAsset("StockPin.exe", 0, _config.UpdateFullUrl, _config.UpdateFullDigest)
+            : null;
+        var lite = _config.UpdateLiteUrl.Length > 0
+            ? new UpdateAsset("StockPin-lite.exe", 0, _config.UpdateLiteUrl, _config.UpdateLiteDigest)
+            : null;
+
+        ApplyUpdate(new UpdateInfo(version, _config.UpdateLatestTag, _config.UpdateReleaseUrl, full, lite));
+    }
+
+    private void ApplyUpdate(UpdateInfo? info)
+    {
+        bool newer = info != null
+            && info.Version.CompareTo(UpdateService.CurrentVersion) > 0
+            && ((info.Full?.Url.Length ?? 0) > 0 || (info.Lite?.Url.Length ?? 0) > 0);
+
+        _update = newer ? info : null;
+        UpdateButton.Visibility = newer ? Visibility.Visible : Visibility.Collapsed;
+        HUpdateButton.Visibility = newer ? Visibility.Visible : Visibility.Collapsed;
+
+        if (newer)
+        {
+            SetUpdateText("新版本");
+            string tip = $"发现新版本 {info!.Tag}，点击下载更新";
+            UpdateButton.ToolTip = tip;
+            HUpdateButton.ToolTip = tip;
+        }
+
+        HorizontalButtons.BeginAnimation(WidthProperty, null);
+        HorizontalButtons.Width = _chromeVisible ? (newer ? 188 : 138) : 0;
+
+        if (newer) ShowChrome(true);
+    }
+
+    private void SetUpdateText(string text)
+    {
+        UpdateText.Text = text;
+        HUpdateText.Text = text;
+    }
+
+    private async void Update_Click(object sender, RoutedEventArgs e)
+    {
+        if (_update == null || _updating) return;
+
+        var result = MessageBox.Show(
+            $"发现新版本 {_update.Tag}，是否下载并更新？\n\n更新完成后 StockPin 会自动重启。",
+            "StockPin 更新", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (result != MessageBoxResult.Yes) return;
+
+        await DownloadAndUpdateAsync(_update);
+    }
+
+    private async Task DownloadAndUpdateAsync(UpdateInfo info)
+    {
+        _updating = true;
+        try
+        {
+            var currentExe = Environment.ProcessPath;
+            bool lite = false;
+            try
+            {
+                if (!string.IsNullOrEmpty(currentExe) && File.Exists(currentExe))
+                    lite = new FileInfo(currentExe).Length < 2 * 1024 * 1024;
+            }
+            catch
+            {
+                // ignore
+            }
+
+            var asset = lite ? info.Lite : info.Full;
+            asset ??= info.Full ?? info.Lite;
+            if (asset == null || asset.Url.Length == 0)
+            {
+                MessageBox.Show("这个版本没有可用的更新包，请到 GitHub Releases 下载。",
+                    "StockPin 更新", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var dir = Path.Combine(Path.GetTempPath(), "StockPin");
+            Directory.CreateDirectory(dir);
+            var temp = Path.Combine(dir, $"StockPin-update-{info.Version}.exe");
+
+            SetUpdateText("更新 0%");
+            ShowChrome(true);
+
+            using (var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) })
+            {
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("StockPin-Updater");
+                using var response = await http.GetAsync(asset.Url, HttpCompletionOption.ResponseHeadersRead);
+                response.EnsureSuccessStatusCode();
+
+                long total = response.Content.Headers.ContentLength ?? asset.Size;
+                await using var source = await response.Content.ReadAsStreamAsync();
+                await using (var target = File.Create(temp))
+                {
+                    var buffer = new byte[81920];
+                    long readTotal = 0;
+                    int lastPct = -1;
+                    int read;
+                    while ((read = await source.ReadAsync(buffer)) > 0)
+                    {
+                        await target.WriteAsync(buffer.AsMemory(0, read));
+                        readTotal += read;
+                        if (total > 0)
+                        {
+                            int pct = (int)(readTotal * 100 / total);
+                            if (pct != lastPct)
+                            {
+                                lastPct = pct;
+                                SetUpdateText($"更新 {pct}%");
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(asset.Digest) &&
+                asset.Digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+            {
+                await using var fs = File.OpenRead(temp);
+                var hash = await SHA256.HashDataAsync(fs);
+                var hex = Convert.ToHexString(hash).ToLowerInvariant();
+                if (!hex.Equals(asset.Digest[7..], StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("更新包 SHA-256 校验失败");
+            }
+
+            if (string.IsNullOrEmpty(currentExe) || !File.Exists(currentExe))
+                throw new InvalidOperationException("无法定位当前程序文件");
+
+            var script = Path.Combine(dir, "apply-update.ps1");
+            await File.WriteAllTextAsync(script, """
+                param([int]$TargetPid, [string]$Source, [string]$Target)
+                try { Wait-Process -Id $TargetPid -ErrorAction SilentlyContinue } catch {}
+                Start-Sleep -Milliseconds 700
+                Copy-Item -LiteralPath $Source -Destination $Target -Force
+                Start-Process -FilePath $Target
+                Remove-Item -LiteralPath $Source -Force -ErrorAction SilentlyContinue
+                Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
+                """);
+
+            var psi = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden
+            };
+            psi.ArgumentList.Add("-NoProfile");
+            psi.ArgumentList.Add("-ExecutionPolicy");
+            psi.ArgumentList.Add("Bypass");
+            psi.ArgumentList.Add("-WindowStyle");
+            psi.ArgumentList.Add("Hidden");
+            psi.ArgumentList.Add("-File");
+            psi.ArgumentList.Add(script);
+            psi.ArgumentList.Add("-TargetPid");
+            psi.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
+            psi.ArgumentList.Add("-Source");
+            psi.ArgumentList.Add(temp);
+            psi.ArgumentList.Add("-Target");
+            psi.ArgumentList.Add(currentExe);
+
+            Process.Start(psi);
+
+            MessageBox.Show("下载完成，StockPin 将重启并完成更新。",
+                "StockPin 更新", MessageBoxButton.OK, MessageBoxImage.Information);
+            Host.ExitApp();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("更新失败：" + ex.Message, "StockPin 更新",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            SetUpdateText("新版本");
+            _updating = false;
+        }
+    }
+
     public void MoveToDefaultPosition()
     {
         var area = WorkArea();
@@ -239,7 +479,10 @@ public partial class MainWindow : Window
         => ShowChrome(true);
 
     private void Root_MouseLeave(object sender, MouseEventArgs e)
-        => ShowChrome(false);
+    {
+        if (_updating) return;
+        ShowChrome(false);
+    }
 
     /// <summary>Fades/collapses the vertical title bar and the horizontal button bar.</summary>
     private void ShowChrome(bool show, bool animate = true)
@@ -249,13 +492,14 @@ public partial class MainWindow : Window
 
         var duration = TimeSpan.FromMilliseconds(animate ? 180 : 0);
         var ease = new QuadraticEase { EasingMode = EasingMode.EaseOut };
+        double buttons = _update != null ? 188 : 138;
 
         Header.BeginAnimation(HeightProperty,
             new DoubleAnimation(show ? 34 : 0, duration) { EasingFunction = ease });
         Header.BeginAnimation(OpacityProperty,
             new DoubleAnimation(show ? 1 : 0, duration) { EasingFunction = ease });
         HorizontalButtons.BeginAnimation(WidthProperty,
-            new DoubleAnimation(show ? 138 : 0, duration) { EasingFunction = ease });
+            new DoubleAnimation(show ? buttons : 0, duration) { EasingFunction = ease });
         HorizontalButtons.BeginAnimation(OpacityProperty,
             new DoubleAnimation(show ? 1 : 0, duration) { EasingFunction = ease });
     }

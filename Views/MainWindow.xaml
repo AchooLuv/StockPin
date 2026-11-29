@@ -73,6 +73,33 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="UpdatePill" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="9" Padding="7,2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Accent}" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Opacity" Value="0.6" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <DataTemplate x:Key="StockRowTemplate">
             <Grid Height="26" Background="Transparent"
                   MouseRightButtonDown="StockRow_RightButtonDown">
@@ -234,6 +261,11 @@
 
                 <StackPanel x:Name="HeaderButtons" Orientation="Horizontal" HorizontalAlignment="Right"
                             Margin="0,0,8,0" VerticalAlignment="Center">
+                    <Button x:Name="UpdateButton" Style="{StaticResource UpdatePill}" Click="Update_Click"
+                            Visibility="Collapsed" Margin="0,0,4,0"
+                            ToolTip="发现新版本，点击更新">
+                        <TextBlock x:Name="UpdateText" Text="新版本" />
+                    </Button>
                     <Button x:Name="LockButton" Style="{StaticResource PanelIconButton}"
                             Click="Lock_Click" ToolTip="固定面板位置">
                         <TextBlock x:Name="LockGlyph" Text="&#xE718;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" />
@@ -421,6 +453,11 @@
                     <StackPanel x:Name="HorizontalButtons" Orientation="Horizontal"
                                 VerticalAlignment="Center" Width="138" ClipToBounds="True"
                                 Margin="4,0,8,0">
+                    <Button x:Name="HUpdateButton" Style="{StaticResource UpdatePill}" Click="Update_Click"
+                            Visibility="Collapsed" Margin="0,0,4,0"
+                            ToolTip="发现新版本，点击更新">
+                        <TextBlock x:Name="HUpdateText" Text="新版本" />
+                    </Button>
                     <Button x:Name="HLockButton" Style="{StaticResource PanelIconButton}"
                             Click="Lock_Click" ToolTip="固定面板位置">
                         <TextBlock x:Name="HLockGlyph" Text="&#xE718;" FontFamily="Segoe MDL2 Assets"
