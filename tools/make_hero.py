@@ -1,8 +1,8 @@
-﻿"""Compose the README hero image from rendered panel screenshots (text-only, transparent)."""
+"""Compose the README hero image from rendered panel screenshots (text-only, transparent)."""
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 
-W, H = 1280, 760
+W, H = 1280, 820
 BG_TOP = (16, 22, 43)
 BG_BOTTOM = (43, 58, 96)
 
@@ -44,8 +44,8 @@ def scaled(path, scale):
 light = scaled("out/panel3.png", 0.7)   # 雾灰
 dark = scaled("out/panel1.png", 0.7)    # 深海（默认）
 
-canvas.alpha_composite(dark, (640, 140))
-canvas.alpha_composite(light, (35, 80))
+canvas.alpha_composite(dark, (640, 110))
+canvas.alpha_composite(light, (35, 55))
 
 import os
 os.makedirs("docs", exist_ok=True)

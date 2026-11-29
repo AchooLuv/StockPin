@@ -11,12 +11,14 @@ public static class BoardCatalog
     public const string HongKong = "港股";
     public const string UnitedStates = "美股";
     public const string Futures = "期货";
+    public const string Funds = "基金";
 
     public static string Name(string market, string code)
     {
         if (market == MarketKind.HK) return HongKong;
         if (market == MarketKind.US) return UnitedStates;
         if (market == MarketKind.FUT) return Futures;
+        if (market == MarketKind.FUND) return Funds;
 
         if (code.Length == 6)
         {

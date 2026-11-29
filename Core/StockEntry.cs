@@ -82,8 +82,8 @@ public sealed class StockEntry : ObservableObject
     public bool HasSector => _sector.Length > 0;
     public bool ShowSector => Market == MarketKind.A && _sector.Length > 0;
 
-    /// <summary>Futures are quote-only and do not take part in the simulated portfolio.</summary>
-    public bool CanHold => Market != MarketKind.FUT;
+    /// <summary>Futures and funds are quote-only and do not take part in the simulated portfolio.</summary>
+    public bool CanHold => Market is not (MarketKind.FUT or MarketKind.FUND);
 
     public string BoardName => BoardCatalog.Name(Market, Code);
 
@@ -183,6 +183,7 @@ public sealed class StockEntry : ObservableObject
     private int Decimals => Market switch
     {
         MarketKind.A => 2,
+        MarketKind.FUND => 3,
         MarketKind.HK => _price < 1 && _price > 0 ? 3 : 2,
         _ => 2
     };
@@ -203,9 +204,12 @@ public sealed class StockEntry : ObservableObject
     public string LowText => _low > 0 ? Format(_low, Decimals) : "—";
 
     /// <summary>"交易中" / "已收盘" / "盘前" … shown in the tooltip.</summary>
-    public string StateText => Market == MarketKind.FUT
-        ? "期货行情"
-        : _isOpen ? "交易中" : _sessionText.Length > 0 ? _sessionText : "休市";
+    public string StateText => Market switch
+    {
+        MarketKind.FUT => "期货行情",
+        MarketKind.FUND => "基金行情",
+        _ => _isOpen ? "交易中" : _sessionText.Length > 0 ? _sessionText : "休市"
+    };
 
     public string UpdatedText => _hasQuote ? "更新于 " + _updatedAt.ToLocalTime().ToString("HH:mm:ss") : "";
 

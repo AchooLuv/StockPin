@@ -33,7 +33,7 @@ public static class MarketClock
         int minutes = local.Hour * 60 + local.Minute;
         return market switch
         {
-            MarketKind.A => minutes < 570 ? SessionPhase.PreOpen
+            MarketKind.A or MarketKind.FUND => minutes < 570 ? SessionPhase.PreOpen
                 : minutes < 690 ? SessionPhase.Trading
                 : minutes < 780 ? SessionPhase.Lunch
                 : minutes < 900 ? SessionPhase.Trading
@@ -114,7 +114,7 @@ public static class MarketClock
         int minutes = local.Hour * 60 + local.Minute;
         return market switch
         {
-            MarketKind.A => minutes is >= 570 and < 690 ? minutes - 570
+            MarketKind.A or MarketKind.FUND => minutes is >= 570 and < 690 ? minutes - 570
                 : minutes is >= 780 and < 900 ? minutes - 780 : -1,
             MarketKind.HK => minutes is >= 570 and < 720 ? minutes - 570
                 : minutes is >= 780 and < 960 ? minutes - 780 : -1,

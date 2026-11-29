@@ -23,11 +23,15 @@ public static class MarketKind
     /// <summary>Quote-only commodity futures (Brent / WTI / Shanghai crude).</summary>
     public const string FUT = "FUT";
 
+    /// <summary>Exchange-traded funds (ETF / LOF), quoted like stocks.</summary>
+    public const string FUND = "FUND";
+
     public static string Tag(string market) => market switch
     {
         HK => "港",
         US => "美",
         FUT => "期",
+        FUND => "基",
         _ => "A"
     };
 
@@ -36,6 +40,7 @@ public static class MarketKind
         HK => "港股",
         US => "美股",
         FUT => "期货",
+        FUND => "基金",
         _ => "A股"
     };
 

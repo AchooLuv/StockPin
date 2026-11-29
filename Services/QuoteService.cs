@@ -388,14 +388,28 @@ public sealed class QuoteService : IDisposable
         foreach (var item in data.EnumerateArray())
         {
             var typeName = Str(item, "SecurityTypeName");
-            if (typeName is not ("沪A" or "深A" or "京A" or "港股" or "美股")) continue;
+            if (typeName is not ("沪A" or "深A" or "京A" or "港股" or "美股" or "基金")) continue;
 
             var secId = Str(item, "QuoteID");
             var code = Str(item, "Code");
             var name = Str(item, "Name");
+
+            string market;
+            if (typeName == "基金")
+            {
+                // Only exchange-traded funds (ETF / LOF); 场外基金 uses 150.* and has no intraday quote.
+                if (!secId.StartsWith("1.", StringComparison.Ordinal) &&
+                    !secId.StartsWith("0.", StringComparison.Ordinal)) continue;
+                market = MarketKind.FUND;
+            }
+            else
+            {
+                market = MarketKind.FromSecId(secId);
+            }
+
             if (secId.Length < 3 || code.Length == 0 || !seen.Add(secId)) continue;
 
-            results.Add(new StockSearchResult(secId, code, name, MarketKind.FromSecId(secId), typeName));
+            results.Add(new StockSearchResult(secId, code, name, market, typeName));
             if (results.Count >= 8) break;
         }
 

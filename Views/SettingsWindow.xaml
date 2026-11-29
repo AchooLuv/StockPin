@@ -125,7 +125,7 @@
                             <TextBox x:Name="AddBox" Style="{StaticResource InputBox}" Height="36" FontSize="12.5"
                                      KeyDown="AddBox_KeyDown" TextChanged="AddBox_TextChanged" />
                             <TextBlock x:Name="AddPlaceholder"
-                                       Text="股票代码、名称或原油"
+                                       Text="股票代码、名称、基金或原油"
                                        FontSize="12.5" Foreground="{DynamicResource TextMuted}" Opacity="0.75"
                                        Margin="13,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" />
                         </Grid>
@@ -332,7 +332,7 @@
                     </ListBox>
 
                     <TextBlock Grid.Row="4" Style="{StaticResource Hint}"
-                               Text="数量和成本价都填写后才会立即计入模拟持仓；成本价填买入时的原币价格（A股人民币、港股港币、美股美元），面板按实时汇率折算为人民币；期货仅展示行情，不参与模拟持仓。" />
+                               Text="数量和成本价都填写后才会立即计入模拟持仓；成本价填买入时的原币价格（A股人民币、港股港币、美股美元），面板按实时汇率折算为人民币；期货、基金仅展示行情，不参与模拟持仓。" />
                 </Grid>
 
                 <!-- appearance -->

@@ -391,6 +391,7 @@ public sealed class MainViewModel : ObservableObject
             ["106.ECO"] = (98.05, 92.91, 0, 0, 0),
             ["105.AAPL"] = (339.50, 343.00, 342.10, 344.20, 338.60),
             ["0.300750"] = (268.40, 264.10, 265.00, 270.20, 263.50),
+            ["1.510300"] = (4.162, 3.960, 3.980, 4.180, 3.950),
             ["hf_OIL"] = (92.83, 91.95, 0, 93.09, 91.21),
             ["hf_CL"] = (83.09, 82.31, 0, 83.16, 81.66),
             ["nf_SC0"] = (585.90, 576.94, 586.30, 591.40, 555.50)
@@ -466,7 +467,7 @@ public sealed class MainViewModel : ObservableObject
         {
             var now = DateTimeOffset.Now;
             var markets = Stocks.Select(s => s.Market)
-                .Where(m => m is MarketKind.A or MarketKind.HK or MarketKind.US)
+                .Where(m => m is MarketKind.A or MarketKind.HK or MarketKind.US or MarketKind.FUND)
                 .Distinct()
                 .ToList();
             var phases = new Dictionary<string, SessionPhase>(StringComparer.Ordinal);
@@ -705,8 +706,8 @@ public sealed class MainViewModel : ObservableObject
 
         foreach (var s in Stocks)
         {
-            // Futures are quote-only.
-            if (s.Market == MarketKind.FUT) continue;
+            // Futures and funds are quote-only.
+            if (s.Market is MarketKind.FUT or MarketKind.FUND) continue;
 
             // A holding only counts when both quantity and cost are filled in.
             if (s.Qty <= 0 || s.Cost <= 0) continue;
