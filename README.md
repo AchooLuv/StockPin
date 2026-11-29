@@ -15,11 +15,11 @@
 
 ### 纵向小窗
 
-<p align="center"><img src="docs/panel.png?v=1.15.4b" alt="纵向小窗" width="330"></p>
+<p align="center"><img src="docs/panel.png?v=1.15.4c" alt="纵向小窗" width="330"></p>
 
 ### 横向模式
 
-<p align="center"><img src="docs/horizontal.png?v=1.15.4b" alt="横向模式" width="100%"></p>
+<p align="center"><img src="docs/horizontal.png?v=1.15.4c" alt="横向模式" width="100%"></p>
 
 ### 设置与主题
 

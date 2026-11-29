@@ -19,7 +19,7 @@ for src, dst in [
 ]:
     img = Image.open(src).convert("RGBA")
     pad = 22
-    canvas = gradient(img.width + pad * 2, img.height + pad * 2, (16, 22, 43), (43, 58, 96))
+    canvas = gradient(img.width + pad * 2, img.height + pad * 2, (19, 37, 45), (10, 20, 24))
     canvas.alpha_composite(img, (pad, pad))
     canvas.convert("RGB").save(dst, optimize=True)
     print(dst, canvas.size)
